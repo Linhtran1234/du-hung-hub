@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Du Hưng Hub — Cổng phần mềm nội bộ</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#F4F6FB;
+    --sidebar-bg:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#F1F3F9;
+    --line:#E6E9F2;
+    --text-hi:#12172B;
+    --text-mid:#5C6479;
+    --text-low:#8B93A7;
+    --accent:#F2A93B;
+    --accent-soft:rgba(242,169,59,0.13);
+    --accent-2:#4C7CF0;
+    --accent-2-soft:rgba(76,124,240,0.10);
+    --online:#22C55E;
+    --online-soft:rgba(34,197,94,0.10);
+    --internal:#D97706;
+    --internal-soft:rgba(217,119,6,0.10);
+    --external:#DC5A46;
+    --external-soft:rgba(220,90,70,0.10);
+    --danger:#E5484D;
+    --radius:16px;
+    --shadow-card:0 1px 2px rgba(20,25,45,0.04);
+  }
+
+  html[data-theme="dark"]{
+    --bg-0:#0A0F1C;
+    --sidebar-bg:#0F1626;
+    --surface:#131C30;
+    --surface-2:#1A2740;
+    --line:#243252;
+    --text-hi:#EAF0FB;
+    --text-mid:#A8B4CC;
+    --text-low:#6C7A96;
+    --accent:#F2A93B;
+    --accent-soft:rgba(242,169,59,0.16);
+    --accent-2:#5B8DEF;
+    --accent-2-soft:rgba(91,141,239,0.14);
+    --online:#34D399;
+    --online-soft:rgba(52,211,153,0.12);
+    --internal:#F2A93B;
+    --internal-soft:rgba(242,169,59,0.12);
+    --external:#F26363;
+    --external-soft:rgba(242,99,99,0.12);
+    --danger:#F26363;
+    --shadow-card:0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:var(--bg-0);
+    color:var(--text-hi);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    transition:background .25s ease, color .25s ease;
+  }
+
+  a{ color:inherit; }
+
+  .shell{
+    display:flex;
+    align-items:flex-start;
+    min-height:100vh;
+  }
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    width:280px;
+    flex-shrink:0;
+    min-height:100vh;
+    background:var(--sidebar-bg);
+    border-right:1px solid var(--line);
+    padding:28px 20px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    transition:background .25s ease, border-color .25s ease;
+  }
+
+  .sb-brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding-bottom:22px;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+
+  /* --- animated orbit logo (sidebar) --- */
+  .sb-logo-wrap{
+    position:relative;
+    width:52px;height:52px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  .sb-logo-glow{
+    position:absolute;
+    inset:-13px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(242,169,59,0.28), rgba(76,124,240,0.12) 55%, transparent 75%);
+    filter:blur(6px);
+    animation:breathe 4s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes breathe{
+    0%,100%{ opacity:.55; transform:scale(0.94); }
+    50%{ opacity:.95; transform:scale(1.06); }
+  }
+  .sb-orbit-ring{
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:1.4px dashed rgba(76,124,240,0.4);
+    animation:spinCW 7s linear infinite;
+    pointer-events:none;
+  }
+  .sb-orbit-ring.ring-b{
+    inset:-13px;
+    border-color:rgba(242,169,59,0.4);
+    animation:spinCCW 11s linear infinite;
+  }
+  @keyframes spinCCW{ to{ transform:rotate(-360deg); } }
+
+  .sb-electron{
+    position:absolute;
+    width:5px; height:5px;
+    border-radius:50%;
+    top:-2.5px; left:50%;
+    margin-left:-2.5px;
+    pointer-events:none;
+  }
+  .sb-electron.e-blue{ background:#4C7CF0; box-shadow:0 0 8px #4C7CF0; }
+  .sb-electron.e-orange{ background:#F2A93B; box-shadow:0 0 8px #F2A93B; top:auto; bottom:-2.5px; }
+
+  .sb-logo-img{
+    position:relative;
+    z-index:2;
+    width:36px;height:36px;
+    border-radius:9px;
+    object-fit:cover;
+    background:var(--surface-2);
+    animation:floatY 5s ease-in-out infinite;
+    filter:drop-shadow(0 0 8px rgba(242,169,59,0.22));
+  }
+  @keyframes floatY{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-3px); }
+  }
+
+  .sb-logo-hint{
+    position:absolute; inset:0;
+    border-radius:12px;
+    background:rgba(10,15,28,0.55);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;
+    transition:opacity .2s ease;
+    z-index:3;
+  }
+  .sb-logo-wrap:hover .sb-logo-hint{ opacity:1; }
+  .sb-logo-hint svg{ width:16px;height:16px; }
+  .sb-logo-wrap input[type="file"]{ display:none; }
+
+  .sb-brand-text h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:16.5px;
+    font-weight:600;
+    margin:0;
+    line-height:1.25;
+  }
+  .sb-brand-text p{
+    margin:2px 0 0;
+    font-size:11.5px;
+    color:var(--text-low);
+  }
+
+  .sb-heading{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.6px;
+    color:var(--text-low);
+    margin:4px 2px 10px;
+  }
+
+  .cat-list{ display:flex; flex-direction:column; gap:2px; }
+  .cat-item{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:9px 10px 9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:13.5px;
+    color:var(--text-mid);
+    border:1px solid transparent;
+    background:transparent;
+    transition:background .15s ease, color .15s ease;
+  }
+  .cat-item:hover{ background:var(--surface-2); color:var(--text-hi); }
+  .cat-item.active{
+    background:var(--accent-2-soft);
+    color:var(--accent-2);
+    font-weight:600;
+  }
+  .cat-item.active::before{
+    content:'';
+    position:absolute;
+    left:0; top:50%;
+    transform:translateY(-50%);
+    width:3px; height:16px;
+    border-radius:3px;
+    background:var(--accent-2);
+  }
+  .cat-item .cat-label{ display:flex; align-items:center; gap:8px; }
+  .cat-item .cat-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent-2);
+    opacity:0;
+  }
+  .cat-item.active .cat-dot{ opacity:1; }
+  .cat-item .cat-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-low);
+    background:var(--surface-2);
+    padding:1px 7px;
+    border-radius:999px;
+  }
+  .cat-item.active .cat-count{ background:rgba(76,124,240,0.16); color:var(--accent-2); }
+
+  .sidebar-spacer{ flex:1; }
+
+  .sb-footer{
+    margin-top:20px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    font-size:11.5px;
+    color:var(--text-low);
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .sb-footer a{ color:var(--accent-2); text-decoration:none; }
+  .sb-footer a:hover{ text-decoration:underline; }
+
+  /* ---------- main ---------- */
+  .main{
+    flex:1;
+    min-width:0;
+    padding:40px 40px 64px;
+    max-width:1200px;
+  }
+
+  .main-top .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    font-weight:500;
+    letter-spacing:1px;
+    color:var(--accent-2);
+    margin-bottom:8px;
+  }
+  .main-top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .main-top-row h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(22px, 4vw, 32px);
+    font-weight:700;
+    margin:0;
+  }
+
+  .mobile-menu-btn{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    width:38px;height:38px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-mid);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .mobile-menu-btn svg{ width:18px;height:18px; }
+  .main-top p{
+    color:var(--text-mid);
+    font-size:14.5px;
+    margin:8px 0 0;
+  }
+
+  .theme-toggle{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-mid);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .theme-toggle:hover{ border-color:var(--accent-2); color:var(--text-hi); }
+  .theme-toggle svg{ width:14px;height:14px; }
+
+  /* search row */
+  .search-row{
+    display:flex;
+    gap:12px;
+    margin:30px 0 34px;
+  }
+  .search-box{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:13px 16px;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .search-box:focus-within{
+    border-color:var(--accent-2);
+    box-shadow:0 0 0 3px var(--accent-2-soft);
+  }
+  .search-box svg{ width:17px;height:17px; color:var(--text-low); flex-shrink:0; }
+  .search-box input{
+    border:none; outline:none; background:transparent;
+    width:100%;
+    font-size:14px;
+    color:var(--text-hi);
+    font-family:'Inter',sans-serif;
+  }
+  .search-box input::placeholder{ color:var(--text-low); }
+
+  .btn-clear{
+    padding:0 20px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-mid);
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .2s ease;
+  }
+  .btn-clear:hover{ border-color:var(--danger); color:var(--danger); }
+
+  /* section head */
+  .section-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .section-head h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;
+    margin:0 0 4px;
+  }
+  .section-head p{
+    margin:0;
+    font-size:13px;
+    color:var(--text-mid);
+  }
+  .result-count{
+    font-size:12.5px;
+    color:var(--text-low);
+    font-family:'JetBrains Mono',monospace;
+    white-space:nowrap;
+  }
+
+  /* ---------- grid + cards ---------- */
+  .apps-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:18px;
+  }
+
+  .card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 22px 18px;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    cursor:pointer;
+    box-shadow:var(--shadow-card);
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:var(--accent-2);
+    box-shadow:0 14px 30px -18px rgba(20,25,45,0.35);
+  }
+
+  .card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+  }
+
+  .icon-tile{
+    position:relative;
+    width:48px;height:48px;
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .icon-tile img{ width:100%;height:100%;object-fit:cover; }
+  .icon-tile svg{ width:24px;height:24px; }
+  .icon-tile.mono{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:16px;
+  }
+
+  /* direct-edit logo overlay on hover */
+  .icon-edit-overlay{
+    position:absolute; inset:0;
+    background:rgba(10,15,28,0.6);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0;
+    transition:opacity .18s ease;
+    cursor:pointer;
+    z-index:3;
+  }
+  .card:hover .icon-edit-overlay{ opacity:1; }
+  .icon-edit-overlay svg{ width:15px;height:15px; }
+  .icon-edit-overlay input{ display:none; }
+
+  .ext-link{
+    display:flex;align-items:center;justify-content:center;
+    width:28px;height:28px;
+    border-radius:8px;
+    color:var(--text-low);
+    transition:background .2s ease, color .2s ease;
+    flex-shrink:0;
+  }
+  .ext-link svg{ width:14px;height:14px; }
+  .card:hover .ext-link{ background:var(--accent-2-soft); color:var(--accent-2); }
+
+  .card h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:16.5px;
+    font-weight:600;
+    margin:0;
+  }
+  .card p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--text-mid);
+    line-height:1.55;
+  }
+
+  .card-badges{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:auto;
+    padding-top:12px;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:11.5px;
+    font-weight:500;
+    padding:4px 10px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--text-mid);
+    white-space:nowrap;
+  }
+  .badge.status{ border-color:transparent; }
+  .badge.status .dot{ width:5px;height:5px;border-radius:50%; }
+  .badge.status.online{ color:var(--online); background:var(--online-soft); }
+  .badge.status.online .dot{ background:var(--online); }
+  .badge.status.internal{ color:var(--internal); background:var(--internal-soft); }
+  .badge.status.internal .dot{ background:var(--internal); }
+  .badge.status.external{ color:var(--external); background:var(--external-soft); }
+  .badge.status.external .dot{ background:var(--external); }
+
+  .card-actions{
+    position:absolute;
+    top:14px; right:14px;
+    display:flex;
+    gap:6px;
+    z-index:4;
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .card:hover .card-actions{ opacity:1; }
+  .card-action-btn{
+    width:24px;height:24px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-low);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .card-action-btn.edit:hover{ color:var(--accent-2); border-color:var(--accent-2); }
+  .card-action-btn.remove:hover{ color:var(--danger); border-color:var(--danger); }
+  .card-action-btn svg{ width:12px;height:12px; }
+
+  /* when actions are visible, keep the ext-link from overlapping */
+  .card-top{ position:relative; z-index:1; }
+
+  /* ghost / add card */
+  .card.ghost{
+    border-style:dashed;
+    align-items:flex-start;
+    justify-content:center;
+    min-height:170px;
+    box-shadow:none;
+  }
+  .card.ghost:hover{ box-shadow:none; }
+  .ghost-icon{
+    width:48px;height:48px;
+    border-radius:12px;
+    border:1px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text-low);
+    margin-bottom:12px;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), color .3s ease, border-color .3s ease;
+  }
+  .card.ghost:hover .ghost-icon{ color:var(--accent-2); border-color:var(--accent-2); transform:rotate(90deg); }
+  .card.ghost h3{ color:var(--text-mid); font-size:15px; }
+  .card.ghost p{ color:var(--text-low); }
+
+  .empty-state{
+    grid-column:1/-1;
+    text-align:center;
+    padding:56px 20px;
+    color:var(--text-low);
+    font-size:13.5px;
+  }
+
+  /* skeleton loading */
+  .skeleton{
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:var(--surface);
+    min-height:170px;
+    position:relative;
+    overflow:hidden;
+  }
+  .skeleton::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(100deg, transparent 30%, rgba(120,130,160,0.08) 50%, transparent 70%);
+    animation:shimmer 1.5s infinite;
+  }
+  @keyframes shimmer{
+    from{ transform:translateX(-100%); }
+    to{ transform:translateX(100%); }
+  }
+
+  /* modal */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,14,26,0.55);
+    backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease;
+    padding:20px;
+  }
+  .modal-overlay.open{ opacity:1; pointer-events:auto; }
+
+  .modal-box{
+    width:100%; max-width:430px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:26px 24px 22px;
+    transform:translateY(14px) scale(.98);
+    opacity:0;
+    transition:transform .25s ease, opacity .25s ease;
+  }
+  .modal-overlay.open .modal-box{ transform:translateY(0) scale(1); opacity:1; }
+
+  .modal-box h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;
+    margin:0 0 4px;
+  }
+  .modal-box .sub{
+    font-size:12px;
+    color:var(--text-low);
+    margin:0 0 18px;
+  }
+
+  .field{ margin-bottom:13px; }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .field label{
+    display:block;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--text-mid);
+    margin-bottom:6px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    background:var(--bg-0);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 11px;
+    color:var(--text-hi);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease;
+    resize:none;
+  }
+  .field select{ cursor:pointer; }
+  .field input:focus, .field textarea:focus, .field select:focus{
+    border-color:var(--accent-2);
+    box-shadow:0 0 0 3px var(--accent-2-soft);
+  }
+  .field-error{
+    font-size:11.5px;
+    color:var(--danger);
+    margin-top:5px;
+    min-height:14px;
+  }
+
+  .modal-actions{ display:flex; gap:10px; margin-top:6px; }
+  .btn{
+    flex:1;
+    padding:10px 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--text-mid);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .btn:hover{ border-color:var(--text-low); color:var(--text-hi); }
+  .btn.primary{
+    background:var(--accent-2);
+    border-color:var(--accent-2);
+    color:#fff;
+    font-weight:600;
+  }
+  .btn.primary:hover{ filter:brightness(1.06); }
+  .btn.primary:disabled{ opacity:.5; cursor:not-allowed; filter:none; }
+  .btn.primary.loading{ color:transparent; position:relative; }
+  .btn.primary.loading::after{
+    content:'';
+    position:absolute;
+    width:15px;height:15px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.35);
+    border-top-color:#fff;
+    animation:spinCW .7s linear infinite;
+  }
+  @keyframes spinCW{ to{ transform:rotate(360deg); } }
+
+  .logo-upload-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .logo-preview{
+    width:52px;height:52px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--bg-0);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .logo-preview img{ width:100%;height:100%;object-fit:contain; }
+  .file-btn{
+    font-size:12px;
+    color:var(--text-mid);
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:9px 12px;
+    cursor:pointer;
+    transition:border-color .2s ease, color .2s ease;
+    flex:1;
+    text-align:center;
+  }
+  .file-btn:hover{ border-color:var(--accent-2); color:var(--text-hi); }
+  .file-btn input{ display:none; }
+
+  /* toast */
+  .toast-stack{
+    position:fixed;
+    top:20px; right:20px;
+    z-index:80;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .toast{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:3px solid var(--online);
+    border-radius:10px;
+    padding:12px 16px;
+    font-size:13px;
+    color:var(--text-hi);
+    box-shadow:0 12px 28px -12px rgba(20,25,45,0.35);
+    transform:translateX(20px);
+    opacity:0;
+    animation:toastIn .3s ease forwards, toastOut .3s ease forwards 2.6s;
+  }
+  .toast.error{ border-left-color:var(--danger); }
+  @keyframes toastIn{ to{ transform:translateX(0); opacity:1; } }
+  @keyframes toastOut{ to{ transform:translateX(20px); opacity:0; } }
+
+  .sidebar-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(8,11,20,0.5);
+    z-index:59;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .sidebar-backdrop.open{ opacity:1; pointer-events:auto; }
+
+  @media (max-width:900px){
+    .mobile-menu-btn{ display:flex; }
+
+    .sidebar{
+      position:fixed;
+      top:0; left:0;
+      height:100vh;
+      z-index:60;
+      transform:translateX(-100%);
+      transition:transform .28s cubic-bezier(.2,.8,.2,1), background .25s ease, border-color .25s ease;
+      box-shadow:0 0 40px rgba(0,0,0,0.18);
+    }
+    .sidebar.open{ transform:translateX(0); }
+    .sidebar-backdrop{ display:block; }
+
+    .main{ padding:20px 18px 44px; max-width:100%; }
+    .main-top-row{ gap:10px; }
+    .theme-toggle span{ display:none; }
+    .theme-toggle{ padding:9px 11px; }
+
+    .search-row{ margin:22px 0 24px; flex-direction:column; }
+    .btn-clear{ width:100%; padding:10px; }
+
+    .apps-grid{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:14px; }
+  }
+
+  @media (max-width:520px){
+    .sidebar{ width:86%; max-width:300px; }
+    .apps-grid{ grid-template-columns:1fr; }
+    .section-head{ align-items:flex-start; }
+    .card{ padding:18px 18px 16px; }
+    .modal-box{ padding:22px 18px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <label class="sb-logo-wrap" id="sbLogoWrap" title="Đổi logo hub">
+        <span class="sb-logo-glow"></span>
+        <span class="sb-orbit-ring ring-a"><span class="sb-electron e-blue"></span></span>
+        <span class="sb-orbit-ring ring-b"><span class="sb-electron e-orange"></span></span>
+        <img src="/assets/logo.png" class="sb-logo-img" id="sbLogoImg" alt="logo">
+        <span class="sb-logo-hint">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 21L4.7 17.7C4.85 16.98 5.2 16.31 5.71 15.79L16.5 5C17.6 3.9 19.4 3.9 20.5 5C21.6 6.1 21.6 7.9 20.5 9L9.71 19.79C9.19 20.3 8.52 20.65 7.8 20.8L4 21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <input type="file" id="sbLogoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      </label>
+      <div class="sb-brand-text">
+        <h1 id="hubName">Du Hưng Hub</h1>
+        <p id="hubTagline">App Center</p>
+      </div>
+    </div>
+
+    <div class="sb-heading">DANH MỤC</div>
+    <nav class="cat-list" id="catList"></nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sb-footer">
+      <div>Cập nhật: <span id="updatedAt">—</span></div>
+      <div>Hỗ trợ: <a href="#" id="editHubLink">IT Admin</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-top">
+      <div class="eyebrow">COMPANY WEB HUB</div>
+      <div class="main-top-row">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" title="Danh mục">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6H21M3 12H21M3 18H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <h2 id="hubTitle">Du Hưng Hub</h2>
+        </div>
+        <button class="theme-toggle" id="themeToggle">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+      </div>
+      <p id="hubDesc">Trung tâm truy cập nhanh các website và công cụ nội bộ</p>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="searchInput" placeholder="Tìm website, công cụ, mô tả...">
+      </div>
+      <button class="btn-clear" id="clearFilters">Xóa lọc</button>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <h3 id="sectionTitle">Tất cả ứng dụng</h3>
+        <p id="sectionDesc">Danh sách website, admin, công cụ vận hành và tài liệu nội bộ.</p>
+      </div>
+      <span class="result-count" id="resultCount">— kết quả</span>
+    </div>
+
+    <div class="apps-grid" id="appsGrid">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </main>
+</div>
+
+<!-- app add/edit modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">Thêm phần mềm mới</h3>
+    <p class="sub" id="modalSub">Sẽ hiện với tất cả mọi người dùng chung hub này</p>
+
+    <div class="logo-upload-row">
+      <div class="logo-preview" id="appLogoPreview">
+        <span id="appLogoPreviewFallback" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;">A</span>
+        <img src="" id="appLogoPreviewImg" style="display:none;">
+      </div>
+      <label class="file-btn" id="appFileBtnLabel">
+        Chọn icon phần mềm
+        <input type="file" id="fAppIcon" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      </label>
+    </div>
+
+    <div class="field">
+      <label>Tên phần mềm</label>
+      <input type="text" id="fName" placeholder="VD: Hệ thống báo giá thiết bị">
+    </div>
+    <div class="field">
+      <label>Mô tả ngắn</label>
+      <textarea id="fDesc" rows="2" placeholder="VD: Tra cứu và tạo báo giá thiết bị viễn thông"></textarea>
+    </div>
+    <div class="field">
+      <label>Địa chỉ (URL)</label>
+      <input type="text" id="fUrl" placeholder="http://103.160.5.115:3002/">
+      <div class="field-error" id="fError"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Danh mục</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="field">
+        <label>Trạng thái</label>
+        <select id="fStatus">
+          <option value="online">Online</option>
+          <option value="internal">Internal</option>
+          <option value="external">External</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tag ngắn (VD: ERP, CMS, Public...)</label>
+      <input type="text" id="fTag" placeholder="VD: ERP" maxlength="24">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="btnCancel">Hủy</button>
+      <button class="btn primary" id="btnSave" disabled>Lưu phần mềm</button>
+    </div>
+  </div>
+</div>
+
+<!-- hub settings modal -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal-box">
+    <h3>Chỉnh sửa hub</h3>
+    <p class="sub">Áp dụng cho tất cả mọi người dùng chung hub này</p>
+
+    <div class="logo-upload-row">
+      <div class="logo-preview" id="logoPreview">
+        <img src="/assets/logo.png" alt="logo preview" id="logoPreviewImg">
+      </div>
+      <label class="file-btn" id="fileBtnLabel">
+        Chọn ảnh logo mới
+        <input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      </label>
+    </div>
+    <div class="field-error" id="logoError" style="margin-bottom:12px;"></div>
+
+    <div class="field">
+      <label>Tên hub</label>
+      <input type="text" id="fHubName" placeholder="Du Hưng Hub">
+    </div>
+    <div class="field">
+      <label>Dòng mô tả nhỏ</label>
+      <input type="text" id="fHubTagline" placeholder="portal.internal / shared">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="btnSettingsCancel">Hủy</button>
+      <button class="btn primary" id="btnSettingsSave">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---------- theme ---------- */
+  const THEME_KEY = 'duhung-hub-theme';
+  const htmlEl = document.documentElement;
+  const themeLabel = document.getElementById('themeLabel');
+  const themeIcon = document.getElementById('themeIcon');
+  const ICON_MOON = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
+  const ICON_SUN = '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5V5M12 19V21.5M4.2 4.2L6 6M18 18L19.8 19.8M2.5 12H5M19 12H21.5M4.2 19.8L6 18M18 6L19.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+
+  function applyTheme(theme){
+    htmlEl.setAttribute('data-theme', theme);
+    if(theme === 'dark'){
+      themeLabel.textContent = 'Light mode';
+      themeIcon.innerHTML = ICON_SUN;
+    }else{
+      themeLabel.textContent = 'Dark mode';
+      themeIcon.innerHTML = ICON_MOON;
+    }
+  }
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+  applyTheme(savedTheme);
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  /* ---------- mobile sidebar drawer ---------- */
+  const sidebarEl = document.getElementById('sidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+  function openDrawer(){
+    sidebarEl.classList.add('open');
+    sidebarBackdrop.classList.add('open');
+  }
+  function closeDrawer(){
+    sidebarEl.classList.remove('open');
+    sidebarBackdrop.classList.remove('open');
+  }
+  mobileMenuBtn.addEventListener('click', openDrawer);
+  sidebarBackdrop.addEventListener('click', closeDrawer);
+
+  /* ---------- toast ---------- */
+  function toast(message, type='ok'){
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.textContent = message;
+    stack.appendChild(el);
+    setTimeout(()=> el.remove(), 3000);
+  }
+
+  /* ---------- helpers ---------- */
+  const iconSvg = {
+    mail: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#F2A93B" stroke-width="1.6"/><path d="M3 7L11.1 12.5C11.65 12.87 12.35 12.87 12.9 12.5L21 7" stroke="#F2A93B" stroke-width="1.6" stroke-linecap="round"/><path d="M8 16.5H12.5" stroke="#F2A93B" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    video: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="12" height="12" rx="2.2" stroke="#F2A93B" stroke-width="1.6"/><path d="M15 10.2L20.2 7.3C20.8 6.96 21.5 7.4 21.5 8.1V15.9C21.5 16.6 20.8 17.04 20.2 16.7L15 13.8" stroke="#F2A93B" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="12" r="1.6" stroke="#F2A93B" stroke-width="1.3"/></svg>`
+  };
+  const monoColors = ['#F2A93B', '#4C7CF0', '#22C55E', '#E879C7', '#7C9CF2'];
+  function colorForName(name){
+    let sum = 0;
+    for(let i=0;i<name.length;i++) sum += name.charCodeAt(i);
+    return monoColors[sum % monoColors.length];
+  }
+  function hostFromUrl(url){
+    try{ const u = new URL(url); return u.host + (u.pathname !== '/' ? u.pathname : ''); }
+    catch(e){ return url; }
+  }
+  function stripDiacritics(str){
+    return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+  const STATUS_LABEL = { online: 'Online', internal: 'Internal', external: 'External' };
+
+  /* ---------- data ---------- */
+  let appsCache = [];
+  let categories = [];
+  let activeCategory = 'all';
+  let searchQuery = '';
+
+  async function fetchJSON(url, opts){
+    const res = await fetch(url, opts);
+    return res;
+  }
+
+  async function loadCategories(){
+    try{
+      const res = await fetch('/api/categories');
+      categories = await res.json();
+    }catch(e){ categories = []; }
+    renderCategorySelect();
+  }
+
+  function renderCategorySelect(){
+    const sel = document.getElementById('fCategory');
+    sel.innerHTML = categories.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+  }
+
+  function categoryLabel(key){
+    const c = categories.find(c => c.key === key);
+    return c ? c.label : key;
+  }
+
+  function renderSidebar(){
+    const list = document.getElementById('catList');
+    const counts = {};
+    appsCache.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
+
+    const items = [{ key: 'all', label: 'Tất cả ứng dụng', count: appsCache.length }]
+      .concat(categories.map(c => ({ key: c.key, label: c.label, count: counts[c.key] || 0 })));
+
+    list.innerHTML = items.map(it => `
+      <div class="cat-item ${activeCategory === it.key ? 'active' : ''}" data-cat="${it.key}">
+        <span class="cat-label"><span class="cat-dot"></span>${it.label}</span>
+        <span class="cat-count">${it.count}</span>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.cat-item').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        activeCategory = el.getAttribute('data-cat');
+        renderSidebar();
+        renderGrid();
+        if(window.innerWidth <= 900) closeDrawer();
+      });
+    });
+  }
+
+  function getFilteredApps(){
+    let list = appsCache;
+    if(activeCategory !== 'all'){
+      list = list.filter(a => a.category === activeCategory);
+    }
+    if(searchQuery.trim()){
+      const q = stripDiacritics(searchQuery.trim());
+      list = list.filter(a =>
+        stripDiacritics(a.name).includes(q) ||
+        stripDiacritics(a.desc || '').includes(q) ||
+        stripDiacritics(a.host || '').includes(q) ||
+        stripDiacritics(a.tag || '').includes(q)
+      );
+    }
+    return list;
+  }
+
+  function iconTileInner(app){
+    if(app.image){
+      return `<img src="${app.image}?v=${app.iconVersion || 0}" alt="${app.name}">`;
+    }
+    if(iconSvg[app.icon]){
+      return iconSvg[app.icon];
+    }
+    return app.name.trim().charAt(0).toUpperCase();
+  }
+
+  function cardTemplate(app){
+    const hasCustomVisual = !!(app.image || iconSvg[app.icon]);
+    const iconTileClass = hasCustomVisual ? 'icon-tile' : 'icon-tile mono';
+    const iconTileStyle = hasCustomVisual ? '' : `style="color:${colorForName(app.name)};"`;
+    const removeBtn = !app.locked
+      ? `<button class="card-action-btn remove" data-remove="${app.id}" title="Xóa">
+           <svg viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+         </button>`
+      : '';
+    const statusKey = STATUS_LABEL[app.status] ? app.status : 'online';
+    const tagBadge = app.tag
+      ? `<span class="badge">${app.tag}</span>`
+      : `<span class="badge">${categoryLabel(app.category)}</span>`;
+
+    return `
+      <div class="card" data-open="${app.url}">
+        <div class="card-actions">
+          <button class="card-action-btn edit" data-edit="${app.id}" title="Sửa">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 21L4.7 17.7C4.85 16.98 5.2 16.31 5.71 15.79L16.5 5C17.6 3.9 19.4 3.9 20.5 5C21.6 6.1 21.6 7.9 20.5 9L9.71 19.79C9.19 20.3 8.52 20.65 7.8 20.8L4 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 6.5L18.5 10.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          ${removeBtn}
+        </div>
+        <div class="card-top">
+          <div class="${iconTileClass}" ${iconTileStyle}>
+            ${iconTileInner(app)}
+            <label class="icon-edit-overlay" data-icon-edit="${app.id}" title="Đổi logo trực tiếp">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 7H7L9 4H15L17 7H20C21.1 7 22 7.9 22 9V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V9C2 7.9 2.9 7 4 7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.5" stroke="currentColor" stroke-width="1.6"/></svg>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-icon-input="${app.id}">
+            </label>
+          </div>
+          <a class="ext-link" href="${app.url}" target="_blank" rel="noopener" title="Mở ${app.name}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div>
+          <h3>${app.name}</h3>
+          <p>${app.desc || ''}</p>
+        </div>
+        <div class="card-badges">
+          ${tagBadge}
+          <span class="badge status ${statusKey}"><span class="dot"></span>${STATUS_LABEL[statusKey]}</span>
+        </div>
+      </div>`;
+  }
+
+  function ghostTemplate(){
+    return `
+      <div class="card ghost" id="addCard">
+        <div class="ghost-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Thêm phần mềm</h3>
+        <p>Nhấn để thêm một hệ thống mới — mọi người dùng chung hub đều sẽ thấy.</p>
+      </div>`;
+  }
+
+  /* ---------- data fetching ---------- */
+  async function fetchApps(){
+    const res = await fetch('/api/apps');
+    if(!res.ok) throw new Error('load failed');
+    return res.json();
+  }
+
+  async function loadApps(){
+    const grid = document.getElementById('appsGrid');
+    try{
+      appsCache = await fetchApps();
+    }catch(err){
+      grid.innerHTML = `<div class="empty-state">Không tải được danh sách. Kiểm tra kết nối tới server và thử tải lại trang.</div>`;
+      return;
+    }
+    renderSidebar();
+    renderGrid();
+  }
+
+  function updateSectionHead(){
+    document.getElementById('sectionTitle').textContent =
+      activeCategory === 'all' ? 'Tất cả ứng dụng' : categoryLabel(activeCategory);
+    document.getElementById('sectionDesc').textContent =
+      activeCategory === 'all'
+        ? 'Danh sách website, admin, công cụ vận hành và tài liệu nội bộ.'
+        : `Các ứng dụng thuộc danh mục "${categoryLabel(activeCategory)}".`;
+  }
+
+  function renderGrid(){
+    const grid = document.getElementById('appsGrid');
+    const list = getFilteredApps();
+    updateSectionHead();
+    document.getElementById('resultCount').textContent = `${list.length} kết quả`;
+
+    if(list.length === 0){
+      grid.innerHTML = `<div class="empty-state">Không tìm thấy ứng dụng nào phù hợp.</div>` + ghostTemplate();
+    }else{
+      grid.innerHTML = list.map(cardTemplate).join('') + ghostTemplate();
+    }
+
+    document.getElementById('addCard').addEventListener('click', ()=>openModal());
+
+    grid.querySelectorAll('.card[data-open]').forEach(card=>{
+      card.addEventListener('click', (e)=>{
+        if(e.target.closest('[data-edit], [data-remove], [data-icon-edit], .ext-link')) return;
+        window.open(card.getAttribute('data-open'), '_blank', 'noopener');
+      });
+    });
+
+    grid.querySelectorAll('[data-edit]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault(); e.stopPropagation();
+        const id = btn.getAttribute('data-edit');
+        const app = appsCache.find(a => a.id === id);
+        if(app) openModal(app);
+      });
+    });
+
+    grid.querySelectorAll('[data-remove]').forEach(btn=>{
+      btn.addEventListener('click', async (e)=>{
+        e.preventDefault(); e.stopPropagation();
+        const id = btn.getAttribute('data-remove');
+        try{
+          const res = await fetch('/api/apps/' + id, { method:'DELETE' });
+          if(!res.ok){ const d = await res.json().catch(()=>({})); throw new Error(d.error || 'Xóa thất bại'); }
+          toast('Đã xóa phần mềm');
+          await loadApps();
+        }catch(err){
+          toast(err.message || 'Có lỗi xảy ra', 'error');
+        }
+      });
+    });
+
+    /* direct icon edit on the card itself */
+    grid.querySelectorAll('[data-icon-input]').forEach(input=>{
+      input.addEventListener('click', (e)=> e.stopPropagation());
+      input.addEventListener('change', async (e)=>{
+        e.stopPropagation();
+        const id = input.getAttribute('data-icon-input');
+        const file = input.files[0];
+        if(!file) return;
+        await uploadAppIcon(id, file);
+      });
+    });
+    grid.querySelectorAll('[data-icon-edit]').forEach(label=>{
+      label.addEventListener('click', (e)=> e.stopPropagation());
+    });
+  }
+
+  async function uploadAppIcon(id, file){
+    try{
+      const fd = new FormData();
+      fd.append('icon', file);
+      const res = await fetch('/api/apps/' + id + '/icon', { method:'POST', body: fd });
+      if(!res.ok){ const d = await res.json().catch(()=>({})); throw new Error(d.error || 'Tải icon thất bại'); }
+      toast('Đã cập nhật logo');
+      await loadApps();
+    }catch(err){
+      toast(err.message || 'Có lỗi xảy ra', 'error');
+    }
+  }
+
+  /* ---------- search + clear filters ---------- */
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', ()=>{
+    searchQuery = searchInput.value;
+    renderGrid();
+  });
+  document.getElementById('clearFilters').addEventListener('click', ()=>{
+    searchQuery = '';
+    searchInput.value = '';
+    activeCategory = 'all';
+    renderSidebar();
+    renderGrid();
+  });
+
+  /* ---------- add/edit app modal ---------- */
+  const overlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSub = document.getElementById('modalSub');
+  const fName = document.getElementById('fName');
+  const fDesc = document.getElementById('fDesc');
+  const fUrl = document.getElementById('fUrl');
+  const fCategory = document.getElementById('fCategory');
+  const fStatus = document.getElementById('fStatus');
+  const fTag = document.getElementById('fTag');
+  const fAppIcon = document.getElementById('fAppIcon');
+  const appLogoPreviewImg = document.getElementById('appLogoPreviewImg');
+  const appLogoPreviewFallback = document.getElementById('appLogoPreviewFallback');
+  const fError = document.getElementById('fError');
+  const btnSave = document.getElementById('btnSave');
+  const btnCancel = document.getElementById('btnCancel');
+
+  let editingId = null;
+  let pendingAppIconFile = null;
+
+  function openModal(app){
+    editingId = app ? app.id : null;
+    pendingAppIconFile = null;
+    fName.value = app ? app.name : '';
+    fDesc.value = app ? (app.desc || '') : '';
+    fUrl.value = app ? app.url : '';
+    fCategory.value = app ? app.category : (categories[0] ? categories[0].key : '');
+    fStatus.value = app ? (app.status || 'online') : 'online';
+    fTag.value = app ? (app.tag || '') : '';
+    fError.textContent = '';
+
+    if(app && app.image){
+      appLogoPreviewImg.src = app.image + '?v=' + (app.iconVersion || 0);
+      appLogoPreviewImg.style.display = 'block';
+      appLogoPreviewFallback.style.display = 'none';
+    }else{
+      appLogoPreviewImg.style.display = 'none';
+      appLogoPreviewFallback.style.display = 'block';
+      appLogoPreviewFallback.textContent = (app ? app.name : '?').trim().charAt(0).toUpperCase() || '?';
+    }
+    fAppIcon.value = '';
+
+    modalTitle.textContent = app ? 'Sửa phần mềm' : 'Thêm phần mềm mới';
+    modalSub.textContent = app
+      ? 'Thay đổi sẽ áp dụng cho tất cả mọi người dùng chung hub này'
+      : 'Sẽ hiện với tất cả mọi người dùng chung hub này';
+    btnSave.textContent = app ? 'Lưu thay đổi' : 'Lưu phần mềm';
+
+    validate();
+    overlay.classList.add('open');
+    setTimeout(()=>fName.focus(), 150);
+  }
+  function closeModal(){ overlay.classList.remove('open'); editingId = null; }
+
+  fAppIcon.addEventListener('change', ()=>{
+    const file = fAppIcon.files[0];
+    if(!file) return;
+    pendingAppIconFile = file;
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      appLogoPreviewImg.src = e.target.result;
+      appLogoPreviewImg.style.display = 'block';
+      appLogoPreviewFallback.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function validate(){
+    const nameOk = fName.value.trim().length > 0;
+    let urlOk = false;
+    try{ new URL(fUrl.value.trim()); urlOk = true; }catch(e){ urlOk = false; }
+    btnSave.disabled = !(nameOk && urlOk);
+    fError.textContent = '';
+  }
+  fName.addEventListener('input', validate);
+  fUrl.addEventListener('input', validate);
+
+  btnCancel.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      if(overlay.classList.contains('open')) closeModal();
+      if(settingsOverlay.classList.contains('open')) closeSettingsModal();
+      if(sidebarEl.classList.contains('open')) closeDrawer();
+    }
+  });
+
+  btnSave.addEventListener('click', async ()=>{
+    const name = fName.value.trim();
+    const url = fUrl.value.trim();
+    const desc = fDesc.value.trim();
+    const category = fCategory.value;
+    const status = fStatus.value;
+    const tag = fTag.value.trim();
+    if(!name || !url) return;
+
+    btnSave.classList.add('loading');
+    btnSave.disabled = true;
+    try{
+      const isEdit = !!editingId;
+      const res = await fetch(isEdit ? '/api/apps/' + editingId : '/api/apps', {
+        method: isEdit ? 'PUT' : 'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ name, desc, url, category, status, tag })
+      });
+      if(!res.ok){
+        const d = await res.json().catch(()=>({}));
+        throw new Error(d.error || 'Không thể lưu phần mềm');
+      }
+      const saved = await res.json();
+
+      if(pendingAppIconFile){
+        await uploadAppIcon(saved.id, pendingAppIconFile);
+      }
+
+      closeModal();
+      toast(isEdit ? 'Đã lưu thay đổi' : 'Đã thêm phần mềm mới');
+      await loadApps();
+    }catch(err){
+      fError.textContent = err.message;
+    }finally{
+      btnSave.classList.remove('loading');
+      validate();
+    }
+  });
+
+  /* ---------- hub settings + global logo modal ---------- */
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const fHubName = document.getElementById('fHubName');
+  const fHubTagline = document.getElementById('fHubTagline');
+  const fLogo = document.getElementById('fLogo');
+  const logoPreviewImg = document.getElementById('logoPreviewImg');
+  const logoError = document.getElementById('logoError');
+  const btnSettingsSave = document.getElementById('btnSettingsSave');
+  const btnSettingsCancel = document.getElementById('btnSettingsCancel');
+
+  let pendingLogoFile = null;
+  let currentLogoVersion = 1;
+
+  async function loadSettings(){
+    try{
+      const res = await fetch('/api/settings');
+      const s = await res.json();
+      currentLogoVersion = s.logoVersion || 1;
+      document.getElementById('hubName').textContent = s.name || 'Du Hưng Hub';
+      document.getElementById('hubTitle').textContent = s.name || 'Du Hưng Hub';
+      document.getElementById('hubTagline').textContent = 'App Center';
+      document.getElementById('hubDesc').textContent = s.tagline || 'Trung tâm truy cập nhanh các website và công cụ nội bộ';
+      document.title = (s.name || 'Du Hưng Hub') + ' — Cổng phần mềm nội bộ';
+      document.querySelectorAll('#sbLogoImg, #logoPreviewImg').forEach(img=>{
+        img.src = '/assets/logo.png?v=' + currentLogoVersion;
+      });
+    }catch(e){ /* keep defaults */ }
+  }
+
+  function openSettingsModal(){
+    pendingLogoFile = null;
+    logoError.textContent = '';
+    fHubName.value = document.getElementById('hubName').textContent;
+    fHubTagline.value = document.getElementById('hubDesc').textContent;
+    logoPreviewImg.src = '/assets/logo.png?v=' + currentLogoVersion;
+    settingsOverlay.classList.add('open');
+  }
+  function closeSettingsModal(){ settingsOverlay.classList.remove('open'); }
+
+  document.getElementById('sbLogoWrap').addEventListener('click', (e)=>{
+    e.preventDefault();
+    openSettingsModal();
+  });
+  document.getElementById('editHubLink').addEventListener('click', (e)=>{
+    e.preventDefault();
+    openSettingsModal();
+  });
+  btnSettingsCancel.addEventListener('click', closeSettingsModal);
+  settingsOverlay.addEventListener('click', (e)=>{ if(e.target === settingsOverlay) closeSettingsModal(); });
+
+  fLogo.addEventListener('change', ()=>{
+    const file = fLogo.files[0];
+    if(!file) return;
+    pendingLogoFile = file;
+    const reader = new FileReader();
+    reader.onload = (e)=>{ logoPreviewImg.src = e.target.result; };
+    reader.readAsDataURL(file);
+  });
+
+  btnSettingsSave.addEventListener('click', async ()=>{
+    const name = fHubName.value.trim();
+    const tagline = fHubTagline.value.trim();
+    if(!name){ logoError.textContent = 'Vui lòng nhập tên hub'; return; }
+
+    btnSettingsSave.classList.add('loading');
+    btnSettingsSave.disabled = true;
+    try{
+      if(pendingLogoFile){
+        const fd = new FormData();
+        fd.append('logo', pendingLogoFile);
+        const logoRes = await fetch('/api/logo', { method:'POST', body: fd });
+        if(!logoRes.ok){
+          const d = await logoRes.json().catch(()=>({}));
+          throw new Error(d.error || 'Tải logo thất bại');
+        }
+      }
+
+      const res = await fetch('/api/settings', {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ name, tagline })
+      });
+      if(!res.ok){
+        const d = await res.json().catch(()=>({}));
+        throw new Error(d.error || 'Không thể lưu thay đổi');
+      }
+
+      closeSettingsModal();
+      toast('Đã cập nhật hub');
+      await loadSettings();
+    }catch(err){
+      logoError.textContent = err.message;
+    }finally{
+      btnSettingsSave.classList.remove('loading');
+      btnSettingsSave.disabled = false;
+    }
+  });
+
+  document.getElementById('updatedAt').textContent = new Date().toLocaleString('vi-VN', {
+    day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+
+  (async function init(){
+    await loadCategories();
+    await loadSettings();
+    await loadApps();
+  })();
+</script>
+
+</body>
+</html>
